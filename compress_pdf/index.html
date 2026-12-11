@@ -85,25 +85,7 @@
     <link rel="stylesheet" href="/style.min.css" fetchpriority="high">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="print" onload="this.media='all'" />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-    <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js" defer></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
 
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        primary: '#da3f0b',
-                        'primary-light': '#fff5f2',
-                        success: '#16a34a',
-                    },
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                    }
-                }
-            }
-        }
-    </script>
 
     <style>
         :root {
@@ -190,397 +172,430 @@
         </div>
     </section>
 
-    <div id="calculator-app" class="w-full max-w-4xl mx-auto p-4 sm:p-6 mb-12">
-        <div class="bg-white rounded-[2rem] shadow-2xl overflow-hidden border border-slate-100 relative">
-            
-            <header class="bg-slate-50/50 border-b border-slate-100 p-6 md:p-8 flex flex-col md:flex-row justify-between items-center gap-6">
-                <div class="text-center md:text-left">
-                  <h2 class="text-2xl font-black text-slate-800 tracking-tight flex items-center justify-center md:justify-start gap-3">
-                    <span class="bg-[#da3f0b] text-white p-2 rounded-xl text-lg shadow-lg shadow-[#da3f0b30]">
-                      <i class="fas fa-file-pdf"></i>
-                    </span>
-                    PDF Size Reducer
-                  </h2>
-                </div>
-                <div class="flex items-center gap-2 text-xs font-bold text-slate-500 bg-white border border-slate-200 py-2 px-4 rounded-xl shadow-sm">
-                    <i class="fas fa-shield-alt text-success"></i> Secure & Local Processing
-                </div>
-            </header>
+    <!-- ===== PDF COMPRESSOR TOOL (replaces the old #calculator-app block and its script) ===== -->
+<style>
+.pc{--a:#c8390a;--ah:#a92f08;--as:#fdf0eb;--ink:#111827;--mu:#596273;--ln:#e5e7eb;--ok:#15803d;--bad:#b91c1c;max-width:896px;margin:0 auto 3rem;padding:0 1rem;color:var(--ink);font-variant-numeric:tabular-nums}
+.pc *,.pc *::before,.pc *::after{box-sizing:border-box}
+.pc [hidden]{display:none!important}
+.pc button,.pc select,.pc input{font:inherit;color:inherit}
+.pc button{cursor:pointer}
+.pc :focus-visible{outline:2px solid var(--a);outline-offset:2px}
+.pc-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.pc-card{background:#fff;border:1px solid var(--ln);border-radius:12px;padding:1.25rem}
+.pc-drop{display:block;padding:2.5rem 1rem;border:2px dashed #cbd5e1;border-radius:12px;background:#f8fafc;text-align:center;cursor:pointer;transition:border-color .15s,background .15s}
+.pc-drop:hover,.pc-drop.over,.pc-drop:focus-within{border-color:var(--a);background:var(--as)}
+.pc-drop strong{display:block;font-size:1.25rem;margin-bottom:.25rem}
+.pc-drop span{color:var(--mu);font-size:.9rem}
+.pc-btn{min-height:42px;padding:0 1.1rem;border:1px solid #cbd5e1;background:#fff;border-radius:8px;font-weight:600;font-size:.9rem;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:var(--ink)}
+.pc-btn:hover{border-color:var(--a);color:var(--a)}
+.pc-btn.p{background:var(--a);border-color:var(--a);color:#fff}
+.pc-btn.p:hover{background:var(--ah);border-color:var(--ah)}
+.pc-btn[disabled]{opacity:.5;cursor:not-allowed}
+.pc-head{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:.5rem}
+.pc-h{margin:0;font-size:1.0625rem;font-weight:700}
+.pc-link{border:0;background:none;padding:0;color:var(--a);font-weight:600;font-size:.875rem;text-decoration:underline}
+.pc-list{list-style:none;margin:0 0 1.25rem;padding:0;border-top:1px solid var(--ln)}
+.pc-item{display:grid;grid-template-columns:1fr auto;gap:.25rem .75rem;align-items:center;padding:.7rem .25rem;border-bottom:1px solid var(--ln)}
+.pc-name{font-weight:600;font-size:.9375rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pc-meta{grid-column:1;font-size:.8125rem;color:var(--mu)}
+.pc-meta b{color:var(--ok);font-weight:700}
+.pc-meta.err{color:var(--bad)}
+.pc-end{grid-column:2;grid-row:1/3;display:flex;align-items:center;gap:.4rem}
+.pc-x{width:34px;height:34px;border:0;background:none;color:var(--mu);border-radius:6px;font-size:1rem}
+.pc-x:hover{color:var(--bad)}
+.pc-bar{grid-column:1/3;height:6px;background:#e5e7eb;border-radius:99px;overflow:hidden}
+.pc-bar i{display:block;height:100%;width:0;background:var(--a);transition:width .2s}
+.pc-opts{margin:0 0 1rem;padding:0;border:0;min-width:0}
+.pc-opts legend{padding:0;margin:0 0 .5rem;font-weight:700;font-size:.9375rem}
+.pc-lv{display:grid;gap:.5rem}
+@media(min-width:640px){.pc-lv{grid-template-columns:repeat(3,1fr)}}
+.pc-lv label{display:block;padding:.7rem .8rem;border:1px solid #cbd5e1;border-radius:8px;cursor:pointer;background:#fff}
+.pc-lv label:hover{border-color:var(--a)}
+.pc-lv input{position:absolute;opacity:0;width:1px;height:1px}
+.pc-lv label:has(input:checked){border-color:var(--a);background:var(--as);box-shadow:inset 0 0 0 1px var(--a)}
+.pc-lv label:has(input:focus-visible){outline:2px solid var(--a);outline-offset:2px}
+.pc-lv b{display:block;font-size:.9375rem}
+.pc-lv small{display:block;color:var(--mu);font-size:.8125rem;margin-top:.1rem}
+.pc-adv{margin:0 0 1.25rem;font-size:.9rem}
+.pc-adv summary{cursor:pointer;font-weight:600}
+.pc-adv-in{display:grid;gap:.75rem;margin-top:.75rem}
+.pc-fld{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem}
+.pc-fld select{min-height:38px;padding:0 .6rem;border:1px solid #cbd5e1;border-radius:8px;background:#fff}
+.pc-chk{display:flex;gap:.55rem;align-items:flex-start}
+.pc-chk input{width:18px;height:18px;margin-top:.15rem;accent-color:var(--a)}
+.pc-hint{margin:0;color:var(--mu);font-size:.8125rem}
+.pc-acts{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+.pc-sum{margin:0 0 1rem;padding:.9rem 1rem;border-left:4px solid var(--ok);background:#f0fdf4;border-radius:0 8px 8px 0}
+.pc-sum b{font-size:1.25rem}
+.pc-sum p{margin:.15rem 0 0;color:#374151;font-size:.9rem}
+.pc-note{margin:1rem 0 0;color:var(--mu);font-size:.8125rem}
+#pc-status{min-height:1.2rem;margin:.6rem 0 0;font-size:.875rem;color:var(--mu)}
+</style>
 
-            <main id="app-container" class="p-6 md:p-10 lg:p-12 relative min-h-[350px] flex flex-col justify-center">
-                
-                <div id="dropzone-view" class="w-full">
-                    <div id="dropzone" class="relative flex flex-col items-center justify-center w-full p-12 md:p-20 border-2 border-dashed rounded-2xl transition-all duration-300 cursor-pointer border-slate-300 bg-slate-50/50 hover:border-[#da3f0b] hover:bg-[#da3f0b08]">
-                        <input id="file-input" type="file" accept="application/pdf" class="hidden" />
-                        <div class="text-center">
-                            <div class="w-20 h-20 bg-white shadow-md rounded-2xl flex items-center justify-center mx-auto mb-6 text-slate-300 transition-colors group-hover:text-[#da3f0b]">
-                                <i class="fas fa-cloud-upload-alt text-4xl text-[#da3f0b]"></i>
-                            </div>
-                            <h3 class="text-2xl font-bold text-slate-800 mb-2">Drop your PDF file here</h3>
-                            <p class="text-slate-500">or <button class="font-bold text-[#da3f0b] hover:underline bg-transparent border-none p-0 cursor-pointer">browse from your device</button></p>
-                            <p class="text-xs text-slate-400 mt-6"><i class="fas fa-info-circle"></i> Max suggested size: 100MB for optimal browser performance</p>
-                        </div>
-                    </div>
-                </div>
+<section class="pc" id="pc" aria-label="PDF compressor tool">
+  <div class="pc-card">
+    <label class="pc-drop" id="pc-drop" for="pc-file">
+      <strong>Drop PDF files here, or click to choose</strong>
+      <span>Compress up to 20 PDFs at once. Your files stay on your device.</span>
+    </label>
+    <input class="pc-sr" type="file" id="pc-file" accept="application/pdf,.pdf" multiple>
 
-                <div id="file-view" class="hidden flex-col md:flex-row gap-8 w-full">
-                    
-                    <div class="md:w-1/2 flex flex-col gap-6">
-                        <div class="bg-slate-50 p-6 rounded-2xl border border-slate-100">
-                            <h3 class="text-xs font-black text-slate-400 uppercase tracking-widest mb-4"><i class="fas fa-file-alt mr-2"></i>Selected Document</h3>
-                            <div class="flex items-center gap-4 bg-white p-4 rounded-xl shadow-sm border border-slate-100">
-                                <div class="w-12 h-12 rounded-lg bg-red-50 text-red-500 flex items-center justify-center shrink-0">
-                                    <i class="fas fa-file-pdf text-2xl"></i>
-                                </div>
-                                <div class="overflow-hidden">
-                                    <p id="file-name" class="font-bold text-slate-800 truncate text-sm">document.pdf</p>
-                                    <p id="file-size" class="text-xs font-semibold text-slate-500 mt-1">2.4 MB</p>
-                                </div>
-                            </div>
-                        </div>
+    <div id="pc-work" hidden>
+      <div class="pc-head"><h2 class="pc-h" id="pc-count">Your files</h2><label class="pc-link" for="pc-file" style="cursor:pointer">Add more files</label></div>
+      <ul class="pc-list" id="pc-list"></ul>
 
-                        <div class="bg-[#da3f0b08] p-6 rounded-2xl border border-[#da3f0b15]">
-                            <h3 class="text-xs font-black text-[#da3f0b] uppercase tracking-widest mb-4"><i class="fas fa-sliders-h mr-2"></i>Compression Level</h3>
-                            
-                            <div class="space-y-3">
-                                <label class="flex items-start p-3 bg-white border border-slate-200 rounded-xl cursor-pointer group hover:border-[#da3f0b] transition-all has-[:checked]:border-[#da3f0b] has-[:checked]:ring-2 has-[:checked]:ring-[#da3f0b20]">
-                                    <input type="radio" name="compression-level" value="less" class="mt-1 w-4 h-4 text-[#da3f0b] bg-gray-100 border-gray-300 focus:ring-[#da3f0b]">
-                                    <div class="ml-3">
-                                        <span class="block text-sm font-bold text-slate-700">High Quality</span>
-                                        <span class="block text-xs text-slate-500 mt-0.5">Less compression, better image quality.</span>
-                                    </div>
-                                </label>
-                                
-                                <label class="flex items-start p-3 bg-white border border-slate-200 rounded-xl cursor-pointer group hover:border-[#da3f0b] transition-all has-[:checked]:border-[#da3f0b] has-[:checked]:ring-2 has-[:checked]:ring-[#da3f0b20]">
-                                    <input type="radio" name="compression-level" value="recommended" checked class="mt-1 w-4 h-4 text-[#da3f0b] bg-gray-100 border-gray-300 focus:ring-[#da3f0b]">
-                                    <div class="ml-3">
-                                        <span class="block text-sm font-bold text-slate-700">Recommended <span class="bg-green-100 text-green-700 text-[10px] px-2 py-0.5 rounded ml-1">Ideal</span></span>
-                                        <span class="block text-xs text-slate-500 mt-0.5">Perfect balance of size and quality.</span>
-                                    </div>
-                                </label>
+      <div id="pc-sum" class="pc-sum" hidden></div>
 
-                                <label class="flex items-start p-3 bg-white border border-slate-200 rounded-xl cursor-pointer group hover:border-[#da3f0b] transition-all has-[:checked]:border-[#da3f0b] has-[:checked]:ring-2 has-[:checked]:ring-[#da3f0b20]">
-                                    <input type="radio" name="compression-level" value="extreme" class="mt-1 w-4 h-4 text-[#da3f0b] bg-gray-100 border-gray-300 focus:ring-[#da3f0b]">
-                                    <div class="ml-3">
-                                        <span class="block text-sm font-bold text-slate-700">Extreme Compression</span>
-                                        <span class="block text-xs text-slate-500 mt-0.5">Smallest file size, noticeable quality drop.</span>
-                                    </div>
-                                </label>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="md:w-1/2 flex flex-col justify-center items-center bg-slate-50/50 rounded-2xl border border-slate-100 p-8">
-                        <button id="compress-button" class="w-full flex items-center justify-center gap-3 px-8 py-4 bg-[#da3f0b] text-white font-black text-lg rounded-xl shadow-lg shadow-[#da3f0b40] hover:-translate-y-1 hover:bg-[#c2380a] transition-all duration-300">
-                            <i class="fas fa-compress-arrows-alt"></i> Compress PDF
-                        </button>
-                        <button id="reset-button-list" class="mt-4 text-sm font-bold text-slate-500 hover:text-[#da3f0b] transition-colors">
-                            <i class="fas fa-undo mr-1"></i> Choose a different file
-                        </button>
-                    </div>
-                </div>
-
-                <div id="processing-view" class="hidden flex-col items-center justify-center text-center py-12 w-full">
-                    <div class="relative w-24 h-24 mb-6">
-                        <svg class="spinner w-full h-full text-slate-200" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <circle cx="50" cy="50" r="45" stroke="currentColor" stroke-width="8"></circle>
-                            <path d="M50 5a45 45 0 0 1 45 45" stroke="#da3f0b" stroke-width="8" stroke-linecap="round"></path>
-                        </svg>
-                        <div class="absolute inset-0 flex items-center justify-center text-[#da3f0b]">
-                            <i class="fas fa-cogs text-2xl"></i>
-                        </div>
-                    </div>
-                    <h3 class="text-2xl font-bold text-slate-800 mb-2">Compressing Document</h3>
-                    <p id="processing-message" class="text-slate-500 font-medium">Analyzing pages and optimizing images...</p>
-                    <div class="w-64 bg-slate-100 rounded-full h-2 mt-6 overflow-hidden">
-                        <div class="bg-[#da3f0b] h-2 rounded-full w-full animate-pulse"></div>
-                    </div>
-                </div>
-
-                <div id="result-view" class="hidden flex-col w-full">
-                    <div class="hero-card p-8 flex flex-col items-center text-center rounded-2xl mb-8">
-                        <p class="text-xs font-black text-[#16a34a] uppercase tracking-[0.2em] mb-4"><i class="fas fa-check-circle mr-1"></i> Compression Complete</p>
-                        
-                        <div class="flex items-center justify-center gap-6 md:gap-12 w-full max-w-lg mx-auto bg-slate-50 p-6 rounded-xl border border-slate-100 mb-6">
-                            <div class="text-right flex-1">
-                                <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Original</p>
-                                <p id="original-size" class="text-xl md:text-2xl font-bold text-slate-400 line-through">0 MB</p>
-                            </div>
-                            <div class="w-10 h-10 rounded-full bg-white shadow-sm flex items-center justify-center text-slate-300 border border-slate-100 shrink-0">
-                                <i class="fas fa-arrow-right"></i>
-                            </div>
-                            <div class="text-left flex-1">
-                                <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">New Size</p>
-                                <p id="new-size" class="text-2xl md:text-3xl font-black text-[#16a34a]">0 MB</p>
-                            </div>
-                        </div>
-
-                        <p class="text-sm text-slate-500 font-medium">
-                            You saved <span id="reduction-badge" class="font-bold text-white bg-green-500 px-2 py-0.5 rounded-md shadow-sm ml-1">0%</span>
-                        </p>
-                    </div>
-
-                    <div class="flex flex-col sm:flex-row gap-4 justify-center items-center w-full max-w-lg mx-auto">
-                        <a id="download-button" href="#" download class="w-full flex items-center justify-center gap-2 px-6 py-4 bg-[#da3f0b] text-white font-bold text-lg rounded-xl shadow-lg shadow-[#da3f0b40] hover:-translate-y-1 hover:bg-[#c2380a] transition-all duration-300">
-                            <i class="fas fa-download"></i> Download PDF
-                        </a>
-                        <button id="reset-button-result" class="w-full sm:w-auto px-6 py-4 bg-white border border-slate-200 text-slate-700 font-bold rounded-xl hover:border-[#da3f0b] hover:text-[#da3f0b] transition-all duration-200 shadow-sm whitespace-nowrap">
-                            <i class="fas fa-redo-alt mr-2"></i> Compress Another
-                        </button>
-                    </div>
-                </div>
-
-                <div id="error-view" class="hidden absolute top-4 left-4 right-4 p-4 bg-red-50 border-l-4 border-red-500 text-red-700 rounded shadow-sm z-10">
-                    <div class="flex items-center">
-                        <i class="fas fa-exclamation-triangle mr-3 text-lg"></i>
-                        <div>
-                            <p class="font-bold text-sm">Error Processing Document</p>
-                            <p id="error-message" class="text-xs mt-1"></p>
-                        </div>
-                    </div>
-                </div>
-            </main>
-
-            <footer class="bg-slate-50 border-t border-slate-100 p-6 md:p-8">
-               <div class="flex flex-col md:flex-row items-center justify-between gap-6">
-                   <div class="text-center md:text-left">
-                       <h4 class="text-sm font-bold text-slate-700 mb-1">Share this free tool</h4>
-                       <p class="text-xs text-slate-400">Help others shrink their heavy PDFs securely.</p>
-                   </div>
-                   <div class="flex flex-wrap justify-center gap-3">
-                       <button onclick="shareSocial('facebook')" class="w-10 h-10 rounded-full flex items-center justify-center text-white bg-[#1877F2] hover:-translate-y-1 shadow-sm transition-all"><i class="fab fa-facebook-f"></i></button>
-                       <button onclick="shareSocial('twitter')" class="w-10 h-10 rounded-full flex items-center justify-center text-white bg-[#1DA1F2] hover:-translate-y-1 shadow-sm transition-all"><i class="fab fa-twitter"></i></button>
-                       <button onclick="shareSocial('whatsapp')" class="w-10 h-10 rounded-full flex items-center justify-center text-white bg-[#25D366] hover:-translate-y-1 shadow-sm transition-all"><i class="fab fa-whatsapp"></i></button>
-                       <button onclick="shareSocial('telegram')" class="w-10 h-10 rounded-full flex items-center justify-center text-white bg-[#0088cc] hover:-translate-y-1 shadow-sm transition-all"><i class="fab fa-telegram-plane"></i></button>
-                   </div>
-               </div>
-            </footer>
+      <fieldset class="pc-opts">
+        <legend>Compression level</legend>
+        <div class="pc-lv">
+          <label><input type="radio" name="pc-level" value="0"><b>High Quality</b><small>Sharpest images, smaller saving</small></label>
+          <label><input type="radio" name="pc-level" value="1" checked><b>Recommended</b><small>Best balance of size and quality</small></label>
+          <label><input type="radio" name="pc-level" value="2"><b>Extreme</b><small>Smallest file, softer images</small></label>
         </div>
+      </fieldset>
+
+      <details class="pc-adv">
+        <summary>Advanced options</summary>
+        <div class="pc-adv-in">
+          <div class="pc-fld"><label for="pc-target">Aim for a maximum size</label>
+            <select id="pc-target"><option value="0">No limit</option><option value="1">Under 1 MB</option><option value="2">Under 2 MB</option><option value="5">Under 5 MB</option><option value="10">Under 10 MB</option><option value="25">Under 25 MB</option></select></div>
+          <p class="pc-hint">With a size limit the tool tries stronger settings automatically until the file fits.</p>
+          <label class="pc-chk"><input type="checkbox" id="pc-flat"><span><b>Convert pages to images</b><br><span class="pc-hint">Smallest possible file for scans. Text is no longer selectable or searchable. Used only if the normal compression is not enough.</span></span></label>
+        </div>
+      </details>
+
+      <div class="pc-acts">
+        <button type="button" class="pc-btn p" id="pc-go">Compress</button>
+        <button type="button" class="pc-btn" id="pc-cancel" hidden>Cancel</button>
+        <button type="button" class="pc-btn p" id="pc-zip" hidden>Download all (ZIP)</button>
+        <button type="button" class="pc-btn" id="pc-again" hidden>Try another level</button>
+        <button type="button" class="pc-link" id="pc-clear">Clear all</button>
+      </div>
     </div>
+    <p id="pc-status" role="status" aria-live="polite"></p>
+    <p class="pc-note">Images are re-encoded to save space. Text, fonts and vector graphics stay exactly as they are. Files are processed in your browser and never uploaded.</p>
+  </div>
+</section>
 
-    <script>
-    (function() {
-        // --- Pre-flight Checks ---
-        if (typeof PDFLib === 'undefined' || typeof pdfjsLib === 'undefined') {
-            console.error("Critical libraries (PDFLib or PDF.js) failed to load.");
-            const container = document.getElementById('app-container');
-            if (container) {
-                container.innerHTML = `
-                    <div class="p-6 bg-red-50 border border-red-200 rounded-xl text-center">
-                        <i class="fas fa-exclamation-circle text-4xl text-red-500 mb-4"></i>
-                        <h2 class="text-xl font-bold text-red-800">Connection Error</h2>
-                        <p class="mt-2 text-red-700 text-sm">A required library failed to load. This might be due to a network issue or an ad-blocker.</p>
-                        <button onclick="window.location.reload();" class="mt-4 px-4 py-2 bg-red-600 text-white font-bold rounded-lg text-sm hover:bg-red-700 transition-colors">Reload Page</button>
-                    </div>`;
-            }
-            return; 
-        }
+<script>
+(function () {
+  'use strict';
+  var $ = function (i) { return document.getElementById(i); };
 
-        // Setup pdf.js worker
-        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js';
+function unpred(b, pred, colors, bpc, cols) {
+  if (pred < 10) return b;
+  var rb = Math.ceil(cols * colors * bpc / 8), bpp = Math.max(1, Math.ceil(colors * bpc / 8)), rows = Math.floor(b.length / (rb + 1)), out = new Uint8Array(rows * rb);
+  for (var r = 0; r < rows; r++) {
+    var ft = b[r * (rb + 1)], si = r * (rb + 1) + 1, di = r * rb;
+    for (var x = 0; x < rb; x++) {
+      var v = b[si + x], a = x >= bpp ? out[di + x - bpp] : 0, up = r ? out[di - rb + x] : 0, c = (r && x >= bpp) ? out[di - rb + x - bpp] : 0, p;
+      if (ft === 1) p = v + a; else if (ft === 2) p = v + up; else if (ft === 3) p = v + ((a + up) >> 1);
+      else if (ft === 4) { var pa = Math.abs(up - c), pb = Math.abs(a - c), pc = Math.abs(a + up - 2 * c); p = v + ((pa <= pb && pa <= pc) ? a : (pb <= pc ? up : c)); }
+      else p = v;
+      out[di + x] = p & 255;
+    }
+  }
+  return out;
+}
+function csComps(PL, ctx, cs) {
+  cs = ctx.lookup(cs);
+  if (!cs) return 0;
+  if (cs instanceof PL.PDFName) { var s = cs.toString(); return s === '/DeviceRGB' ? 3 : s === '/DeviceGray' ? 1 : 0; }
+  if (cs instanceof PL.PDFArray && cs.size() >= 2 && String(ctx.lookup(cs.get(0))) === '/ICCBased') {
+    var st = ctx.lookup(cs.get(1)), n = st && st.dict && ctx.lookup(st.dict.get(PL.PDFName.of('N'))), v = n && n.asNumber && n.asNumber();
+    return v === 3 || v === 1 ? v : 0;
+  }
+  return 0;
+}
+/* Re-encodes large embedded images (smaller JPEGs) and leaves text, fonts and vectors untouched. */
+async function optimizeImages(PL, doc, cfg, A, prog, cancelled) {
+  var Nm = PL.PDFName, ctx = doc.context, imgs = [], masks = {}, replaced = 0;
+  var get = function (d, k) { return ctx.lookup(d.get(Nm.of(k))); };
+  ctx.enumerateIndirectObjects().forEach(function (e) {
+    var ref = e[0], o = e[1];
+    if (!(o instanceof PL.PDFRawStream) || String(get(o.dict, 'Subtype')) !== '/Image') return;
+    imgs.push(e);
+    ['SMask', 'Mask'].forEach(function (k) { var r = o.dict.get(Nm.of(k)); if (r instanceof PL.PDFRef) masks[r.toString()] = 1; });
+  });
+  var cand = imgs.filter(function (e) {
+    var d = e[1].dict;
+    return !masks[e[0].toString()] && get(d, 'ImageMask') !== PL.PDFBool.True && !d.has(Nm.of('Mask')) && !d.has(Nm.of('Decode')) && e[1].contents.length >= cfg.minBytes;
+  });
+  for (var i = 0; i < cand.length; i++) {
+    if (cancelled()) throw new Error('cancelled');
+    prog(i + 1, cand.length);
+    var ref = cand[i][0], o = cand[i][1], d = o.dict;
+    try {
+      var w = get(d, 'Width'), h = get(d, 'Height'), bpc = get(d, 'BitsPerComponent');
+      w = w && w.asNumber(); h = h && h.asNumber(); bpc = bpc && bpc.asNumber();
+      if (!w || !h || w * h > 6e7) continue;
+      var f = get(d, 'Filter');
+      if (f instanceof PL.PDFArray) { if (f.size() !== 1) continue; f = ctx.lookup(f.get(0)); }
+      var fn = f ? f.toString() : '', comps = csComps(PL, ctx, d.get(Nm.of('ColorSpace'))), src;
+      if (!comps) continue;
+      if (fn === '/DCTDecode') src = { jpeg: o.contents, w: w, h: h };
+      else if ((fn === '/FlateDecode' || fn === '') && bpc === 8) {
+        var px = fn ? PL.decodePDFRawStream(o).decode() : o.contents;
+        var dp = get(d, 'DecodeParms'); if (dp instanceof PL.PDFArray) dp = ctx.lookup(dp.get(0));
+        var gn = function (k, def) { var v = dp && dp.get && ctx.lookup(dp.get(Nm.of(k))); return v && v.asNumber ? v.asNumber() : def; };
+        if (fn && dp) px = unpred(px, gn('Predictor', 1), gn('Colors', 1), gn('BitsPerComponent', 8), gn('Columns', 1));
+        if (px.length < w * h * comps) continue;
+        src = { px: px, w: w, h: h, comps: comps };
+      } else continue;
+      var res = await A.recode(src, cfg.cap, cfg.q);
+      if (res && res.bytes.length < o.contents.length * 0.92) {
+        var nd = ctx.obj({ Type: 'XObject', Subtype: 'Image', Width: res.w, Height: res.h, ColorSpace: 'DeviceRGB', BitsPerComponent: 8, Filter: 'DCTDecode' });
+        ['SMask', 'OC', 'Intent', 'Metadata'].forEach(function (k) { var v = d.get(Nm.of(k)); if (v) nd.set(Nm.of(k), v); });
+        ctx.assign(ref, PL.PDFRawStream.of(nd, res.bytes));
+        replaced++;
+      }
+    } catch (e) { if (String(e && e.message) === 'cancelled') throw e; /* leave this image as it was */ }
+    await new Promise(function (r) { setTimeout(r, 0); });
+  }
+  return { total: cand.length, replaced: replaced };
+}
+async function imagePass(PL, bytes, cfg, A, prog, cancelled) {
+  var doc = await PL.PDFDocument.load(bytes, { updateMetadata: false });
+  var r = await optimizeImages(PL, doc, cfg, A, prog, cancelled);
+  r.bytes = await doc.save({ useObjectStreams: true });
+  return r;
+}
 
-        // --- State ---
-        let pdfFile = null;
-        let downloadUrl = null;
 
-        // --- DOM Elements ---
-        const views = {
-            dropzone: document.getElementById('dropzone-view'),
-            file: document.getElementById('file-view'),
-            processing: document.getElementById('processing-view'),
-            result: document.getElementById('result-view')
-        };
-        
-        const els = {
-            dropzone: document.getElementById('dropzone'),
-            fileInput: document.getElementById('file-input'),
-            fileName: document.getElementById('file-name'),
-            fileSize: document.getElementById('file-size'),
-            errorMsg: document.getElementById('error-message'),
-            errorView: document.getElementById('error-view'),
-            processMsg: document.getElementById('processing-message'),
-            btnCompress: document.getElementById('compress-button'),
-            btnDownload: document.getElementById('download-button')
-        };
+  var MAXN = 20, MAXB = 300 * 1048576, items = [], busy = false, cancel = false, seq = 0, libs = {};
+  var LV = [{ cap: 2600, q: 0.9 }, { cap: 1800, q: 0.75 }, { cap: 1000, q: 0.5 }];
+  var FL = [{ dpi: 150, q: 0.75 }, { dpi: 110, q: 0.6 }, { dpi: 72, q: 0.5 }];
+  var URLS = {
+    pl: ['https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js', 'https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js', 'https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js'],
+    js: ['https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js', 'https://cdn.jsdelivr.net/npm/pdfjs-dist@2.16.105/build/pdf.min.js'],
+    wk: ['https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js', 'https://cdn.jsdelivr.net/npm/pdfjs-dist@2.16.105/build/pdf.worker.min.js']
+  };
 
-        // --- UI Update Logic ---
-        const updateView = (activeView) => {
-            Object.keys(views).forEach(key => {
-                if(key === activeView) {
-                    views[key].classList.remove('hidden');
-                    if(key === 'file') views[key].classList.add('flex');
-                } else {
-                    views[key].classList.add('hidden');
-                    if(key === 'file') views[key].classList.remove('flex');
-                }
-            });
-            els.errorView.classList.toggle('hidden', !els.errorMsg.textContent);
-        };
+  /* ---------- helpers ---------- */
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function fb(n) { if (n < 1024) return n + ' B'; var u = ['KB', 'MB', 'GB'], i = -1; do { n /= 1024; i++; } while (n >= 1024 && i < 2); return n.toFixed(n < 10 ? 2 : 1) + ' ' + u[i]; }
+  function status(m) { $('pc-status').textContent = m || ''; }
+  function outName(n) { return n.replace(/\.pdf$/i, '').replace(/[\\\/:*?"<>|]+/g, '_') + '-compressed.pdf'; }
+  function tick() { return new Promise(function (r) { setTimeout(r, 0); }); }
+  function load(urls, ok) {
+    return new Promise(function (res, rej) {
+      var i = 0;
+      (function next() {
+        if (ok()) return res(Math.max(0, i - 1));
+        if (i >= urls.length) return rej(new Error('lib'));
+        var s = document.createElement('script'); s.src = urls[i++]; s.async = true;
+        s.onload = function () { ok() ? res(i - 1) : next(); }; s.onerror = function () { s.remove(); next(); };
+        document.head.appendChild(s);
+      })();
+    });
+  }
+  function needPL() { return libs.pl || (libs.pl = load(URLS.pl, function () { return !!window.PDFLib; }).catch(function (e) { libs.pl = null; throw e; })); }
+  function needJS() {
+    return libs.js || (libs.js = load(URLS.js, function () { return !!window.pdfjsLib; })
+      .then(function (i) { window.pdfjsLib.GlobalWorkerOptions.workerSrc = URLS.wk[i]; }).catch(function (e) { libs.js = null; throw e; }));
+  }
 
-        const formatBytes = (bytes, decimals = 2) => {
-            if (bytes === 0) return '0 Bytes';
-            const k = 1024, dm = decimals < 0 ? 0 : decimals;
-            const sizes = ['B', 'KB', 'MB', 'GB'];
-            const i = Math.floor(Math.log(bytes) / Math.log(k));
-            return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + ' ' + sizes[i];
-        };
+  /* ---------- browser image adapter ---------- */
+  var A = window.__PC_ADAPTER || {
+    recode: async function (src, cap, q) {
+      var w = src.w, h = src.h, img, cv0 = null;
+      if (src.jpeg) {
+        var jb = new Blob([src.jpeg], { type: 'image/jpeg' });
+        try { img = await createImageBitmap(jb, { imageOrientation: 'none' }); } catch (e) { img = await createImageBitmap(jb); }
+        w = img.width; h = img.height;
+      } else {
+        cv0 = document.createElement('canvas'); cv0.width = w; cv0.height = h;
+        var x0 = cv0.getContext('2d'), id = x0.createImageData(w, h), d = id.data, p = src.px, n = w * h, i, j, k = 0;
+        if (src.comps === 3) { for (i = 0, j = 0; i < n; i++, j += 4, k += 3) { d[j] = p[k]; d[j + 1] = p[k + 1]; d[j + 2] = p[k + 2]; d[j + 3] = 255; } }
+        else { for (i = 0, j = 0; i < n; i++, j += 4, k++) { d[j] = d[j + 1] = d[j + 2] = p[k]; d[j + 3] = 255; } }
+        x0.putImageData(id, 0, 0); img = cv0;
+      }
+      var s = Math.min(1, cap / Math.max(w, h)), nw = Math.max(1, Math.round(w * s)), nh = Math.max(1, Math.round(h * s));
+      var cv = document.createElement('canvas'); cv.width = nw; cv.height = nh;
+      var cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, nw, nh); cx.imageSmoothingQuality = 'high'; cx.drawImage(img, 0, 0, nw, nh);
+      var out = await new Promise(function (r) { cv.toBlob(r, 'image/jpeg', q); });
+      if (img.close) img.close(); cv.width = cv.height = 0; if (cv0) cv0.width = cv0.height = 0;
+      return out ? { bytes: new Uint8Array(await out.arrayBuffer()), w: nw, h: nh } : null;
+    }
+  };
 
-        const resetState = () => {
-            if (downloadUrl) { URL.revokeObjectURL(downloadUrl); downloadUrl = null; }
-            pdfFile = null;
-            els.fileInput.value = '';
-            els.errorMsg.textContent = '';
-            updateView('dropzone');
-        };
-        
-        const showResults = (blob, originalSize) => {
-            const newSize = blob.size;
-            const reduction = Math.round(((originalSize - newSize) / originalSize) * 100);
-            
-            if (downloadUrl) URL.revokeObjectURL(downloadUrl);
-            downloadUrl = URL.createObjectURL(blob);
-            
-            els.btnDownload.href = downloadUrl;
-            els.btnDownload.download = `compressed-${pdfFile.name}`;
+  /* ---------- optional: convert pages to images (pdf.js) ---------- */
+  async function flatten(bytes, dpi, q, prog, cancelled) {
+    await needJS(); await needPL();
+    var out = await window.PDFLib.PDFDocument.create(), pdf = await window.pdfjsLib.getDocument({ data: bytes.slice() }).promise, n = pdf.numPages;
+    try {
+      for (var i = 1; i <= n; i++) {
+        if (cancelled()) throw new Error('cancelled');
+        prog(i, n);
+        var pg = await pdf.getPage(i), v1 = pg.getViewport({ scale: 1 }), s = dpi / 72, vp = pg.getViewport({ scale: s });
+        if (vp.width * vp.height > 16e6) { s *= Math.sqrt(16e6 / (vp.width * vp.height)); vp = pg.getViewport({ scale: s }); }
+        var cv = document.createElement('canvas'); cv.width = Math.max(1, Math.floor(vp.width)); cv.height = Math.max(1, Math.floor(vp.height));
+        var cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height);
+        await pg.render({ canvasContext: cx, viewport: vp }).promise;
+        var blob = await new Promise(function (r) { cv.toBlob(r, 'image/jpeg', q); });
+        var im = await out.embedJpg(new Uint8Array(await blob.arrayBuffer())), np = out.addPage([v1.width, v1.height]);
+        np.drawImage(im, { x: 0, y: 0, width: v1.width, height: v1.height });
+        cv.width = cv.height = 0; pg.cleanup(); await tick();
+      }
+    } finally { pdf.destroy(); }
+    return out.save();
+  }
 
-            document.getElementById('original-size').textContent = formatBytes(originalSize);
-            document.getElementById('new-size').textContent = formatBytes(newSize);
-            
-            const badge = document.getElementById('reduction-badge');
-            if (reduction > 0) {
-                badge.textContent = `${reduction}%`;
-                badge.classList.replace('bg-slate-300', 'bg-green-500');
-            } else {
-                badge.textContent = `0%`;
-                badge.classList.replace('bg-green-500', 'bg-slate-400');
-            }
-            
-            updateView('result');
-        };
+  /* ---------- one file ---------- */
+  async function compressFile(it, level, targetMB, allowFlat) {
+    await needPL();
+    var PL = window.PDFLib, buf = new Uint8Array(await it.file.arrayBuffer()), target = targetMB * 1048576, best = null, info = null, steps = [], k;
+    var head = ''; for (k = 0; k < Math.min(1024, buf.length); k++) head += String.fromCharCode(buf[k]);
+    if (head.indexOf('%PDF-') < 0) throw new Error('This file is not a valid PDF.');
+    if (target) { for (k = level; k < 3; k++) steps.push(['img', k]); if (allowFlat) steps.push(['flat', 0], ['flat', 1], ['flat', 2]); }
+    else steps.push(allowFlat ? ['flat', level] : ['img', level]);
+    for (var s = 0; s < steps.length; s++) {
+      if (cancel) throw new Error('cancelled');
+      var st = steps[s], out, label = st[0] === 'img' ? 'Optimizing image ' : 'Rendering page ';
+      var prog = function (i, n) { setProg(it, i / n * 100, label + i + ' of ' + n); };
+      if (st[0] === 'img') { info = await imagePass(PL, buf, { cap: LV[st[1]].cap, q: LV[st[1]].q, minBytes: 20000 }, A, prog, function () { return cancel; }); out = info.bytes; }
+      else { out = await flatten(buf, FL[st[1]].dpi, FL[st[1]].q, prog, function () { return cancel; }); info = null; }
+      if (!best || out.length < best.length) { best = out; it.how = st[0]; it.imgs = info; }
+      if (target && out.length <= target) break;
+    }
+    it.old = buf.length;
+    if (!best || best.length >= buf.length) {
+      it.st = 'kept';
+      it.note = (it.imgs && it.imgs.total === 0) ? 'No large images to shrink, so this PDF is already compact.' : 'Already well optimized. The original is the smallest version.';
+    } else {
+      it.st = 'done'; it.blob = new Blob([best], { type: 'application/pdf' }); it.url = URL.createObjectURL(it.blob); it.nw = best.length;
+      it.note = it.how === 'flat' ? 'Pages converted to images' : (it.imgs ? 'Optimized ' + it.imgs.replaced + ' of ' + it.imgs.total + ' images' : '');
+      if (target && best.length > target) it.note += (it.note ? '. ' : '') + 'Could not reach ' + targetMB + ' MB; this is the smallest result.';
+    }
+  }
+  function errText(e) {
+    var m = String(e && e.message || e);
+    if (/encrypt|password/i.test(m)) return 'This PDF is password-protected. Remove the password first, then compress it.';
+    if (m === 'lib') return 'The PDF engine could not load. Check your connection or ad blocker and try again.';
+    if (/not a valid pdf|no pdf header|failed to parse|invalid pdf|missing pdf/i.test(m)) return 'This PDF could not be read. It may be damaged.';
+    if (e instanceof RangeError || /memory/i.test(m)) return 'Not enough memory for this file. Try the Extreme level or a smaller file.';
+    return 'Could not process this PDF (' + m.slice(0, 80) + ').';
+  }
 
-        const showError = (message) => {
-            els.errorMsg.textContent = message;
-            updateView(pdfFile ? 'file' : 'dropzone');
-            setTimeout(() => { els.errorMsg.textContent = ''; els.errorView.classList.add('hidden'); }, 6000);
-        };
+  /* ---------- zip (store only, no library) ---------- */
+  var CT = (function () { var t = [], c, n, k; for (n = 0; n < 256; n++) { c = n; for (k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  function crc(u) { var c = -1; for (var i = 0; i < u.length; i++) c = CT[(c ^ u[i]) & 255] ^ (c >>> 8); return (c ^ -1) >>> 0; }
+  function zipBlob(files) {
+    var enc = new TextEncoder(), parts = [], cd = [], off = 0, cds = 0, d = new Date();
+    var dt = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1), dd = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+    files.forEach(function (f) {
+      var nm = enc.encode(f.name), c = crc(f.data), len = f.data.length, h = new DataView(new ArrayBuffer(30)), e = new DataView(new ArrayBuffer(46));
+      h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(10, dt, true); h.setUint16(12, dd, true);
+      h.setUint32(14, c, true); h.setUint32(18, len, true); h.setUint32(22, len, true); h.setUint16(26, nm.length, true);
+      parts.push(h.buffer, nm, f.data);
+      e.setUint32(0, 0x02014b50, true); e.setUint16(4, 20, true); e.setUint16(6, 20, true); e.setUint16(8, 0x0800, true); e.setUint16(12, dt, true); e.setUint16(14, dd, true);
+      e.setUint32(16, c, true); e.setUint32(20, len, true); e.setUint32(24, len, true); e.setUint16(28, nm.length, true); e.setUint32(42, off, true);
+      cd.push(e.buffer, nm); cds += 46 + nm.length; off += 30 + nm.length + len;
+    });
+    var end = new DataView(new ArrayBuffer(22));
+    end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true); end.setUint32(12, cds, true); end.setUint32(16, off, true);
+    return new Blob(parts.concat(cd, [end.buffer]), { type: 'application/zip' });
+  }
+  function save(url, name) { var a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); document.body.removeChild(a); }
 
-        // --- Event Handlers ---
-        const handleFileSelected = (file) => {
-            if (!file || file.type !== 'application/pdf') {
-                showError("Please select a valid PDF file.");
-                return;
-            }
-            pdfFile = file;
-            els.errorMsg.textContent = '';
-            els.fileName.textContent = pdfFile.name;
-            els.fileSize.textContent = formatBytes(pdfFile.size);
-            updateView('file');
-        };
+  /* ---------- UI ---------- */
+  function setProg(it, pct, label) { if (it.fill) it.fill.style.width = Math.round(pct) + '%'; if (it.metaEl) it.metaEl.textContent = label; }
+  function release(it) { if (it.url) URL.revokeObjectURL(it.url); it.url = it.blob = null; }
+  function render() {
+    var L = $('pc-list'); L.innerHTML = '';
+    items.forEach(function (it) {
+      var li = document.createElement('li'), nm = document.createElement('span'), meta = document.createElement('span'), end = document.createElement('span');
+      li.className = 'pc-item'; nm.className = 'pc-name'; nm.textContent = it.file.name; nm.title = it.file.name;
+      meta.className = 'pc-meta' + (it.st === 'err' ? ' err' : ''); end.className = 'pc-end';
+      if (it.st === 'wait') meta.textContent = fb(it.file.size) + (it.file.size > 1e8 ? ', large file' : '') + (it.note ? ', ' + it.note : '');
+      else if (it.st === 'busy') meta.textContent = 'Starting...';
+      else if (it.st === 'done') {
+        meta.innerHTML = fb(it.old) + ' to <b>' + fb(it.nw) + '</b> (saved ' + Math.round((1 - it.nw / it.old) * 100) + '%). ' + esc(it.note);
+        var a = document.createElement('a'); a.className = 'pc-btn' + (items.length === 1 ? ' p' : ''); a.href = it.url; a.download = outName(it.file.name); a.textContent = 'Download'; end.appendChild(a);
+      } else meta.textContent = it.note;
+      if (!busy) { var x = document.createElement('button'); x.type = 'button'; x.className = 'pc-x'; x.textContent = '\u2715'; x.setAttribute('aria-label', 'Remove ' + it.file.name); x.onclick = function () { release(it); items.splice(items.indexOf(it), 1); render(); ui(); }; end.appendChild(x); }
+      li.appendChild(nm); li.appendChild(meta); li.appendChild(end);
+      if (it.st === 'busy') { var bar = document.createElement('span'), fill = document.createElement('i'); bar.className = 'pc-bar'; bar.appendChild(fill); li.appendChild(bar); it.fill = fill; it.metaEl = meta; }
+      L.appendChild(li);
+    });
+  }
+  function summary() {
+    var box = $('pc-sum'), done = items.filter(function (i) { return i.st === 'done' || i.st === 'kept'; });
+    if (!done.length || busy) { box.hidden = true; return; }
+    var o = 0, n = 0, c = 0; done.forEach(function (i) { o += i.old; n += i.st === 'done' ? i.nw : i.old; if (i.st === 'done') c++; });
+    box.hidden = false;
+    box.innerHTML = c ? '<b>Saved ' + fb(o - n) + ' (' + Math.round((1 - n / o) * 100) + '%)</b><p>' + c + (c === 1 ? ' file' : ' files') + ' compressed' + (done.length > c ? ', ' + (done.length - c) + ' already optimized' : '') + '. Total ' + fb(o) + ' to ' + fb(n) + '.</p>'
+      : '<b>No further savings possible</b><p>These PDFs are already as small as this tool can make them. Try the Extreme level or Advanced options.</p>';
+  }
+  function ui() {
+    var has = items.length > 0, wait = items.filter(function (i) { return i.st === 'wait'; }).length, fin = items.filter(function (i) { return i.st === 'done'; }).length;
+    $('pc-work').hidden = !has; $('pc-drop').hidden = has;
+    $('pc-count').textContent = items.length + (items.length === 1 ? ' file' : ' files');
+    $('pc-go').hidden = busy || !wait; $('pc-go').textContent = wait > 1 ? 'Compress ' + wait + ' files' : 'Compress';
+    $('pc-cancel').hidden = !busy; $('pc-zip').hidden = busy || fin < 2;
+    $('pc-again').hidden = busy || wait > 0 || !items.some(function (i) { return i.st === 'done' || i.st === 'kept'; });
+    Array.prototype.forEach.call($('pc-work').querySelectorAll('input,select'), function (e) { e.disabled = busy; });
+    summary();
+  }
+  async function go() {
+    if (busy) return;
+    var level = +document.querySelector('input[name=pc-level]:checked').value, target = +$('pc-target').value, flat = $('pc-flat').checked;
+    var q = items.filter(function (i) { return i.st === 'wait'; });
+    busy = true; cancel = false; ui();
+    for (var i = 0; i < q.length && !cancel; i++) {
+      var it = q[i]; it.st = 'busy'; render(); status('Compressing file ' + (i + 1) + ' of ' + q.length + '...');
+      try { await compressFile(it, level, target, flat); }
+      catch (e) { if (String(e && e.message) === 'cancelled') { it.st = 'wait'; it.note = 'Cancelled'; } else { it.st = 'err'; it.note = errText(e); } }
+      it.fill = it.metaEl = null; render();
+      await tick();
+    }
+    busy = false; status(cancel ? 'Cancelled. Finished files are ready to download.' : 'Done. Your compressed files are ready.'); render(); ui();
+  }
+  function addFiles(list) {
+    var skipped = 0, over = 0, before = items.length;
+    Array.prototype.slice.call(list).forEach(function (f) {
+      if (!(f.type === 'application/pdf' || /\.pdf$/i.test(f.name))) { skipped++; return; }
+      if (items.some(function (i) { return i.file.name === f.name && i.file.size === f.size && i.file.lastModified === f.lastModified; })) return;
+      if (items.length >= MAXN) { over++; return; }
+      var it = { id: ++seq, file: f, st: 'wait', note: '' };
+      if (f.size === 0) { it.st = 'err'; it.note = 'This file is empty.'; } else if (f.size > MAXB) { it.st = 'err'; it.note = 'This file is larger than 300 MB.'; }
+      items.push(it);
+    });
+    var m = []; if (skipped) m.push(skipped + (skipped === 1 ? ' file was' : ' files were') + ' skipped because ' + (skipped === 1 ? 'it is' : 'they are') + ' not PDFs.'); if (over) m.push('Only ' + MAXN + ' files at a time.');
+    status(m.join(' ') || (items.length > before ? 'Ready. Choose a level and press Compress.' : ''));
+    if (items.length > before) { needPL().catch(function () {}); }
+    render(); ui();
+  }
 
-        // --- Core Compression Logic ---
-        async function compressPdf(pdfBytes, level, fileName, progressCallback) {
-            const { PDFDocument } = PDFLib;
-            let renderDpi, imageQuality;
-            switch (level) {
-                case 'extreme': renderDpi = 72; imageQuality = 0.6; break;
-                case 'less': renderDpi = 220; imageQuality = 0.9; break;
-                case 'recommended': default: renderDpi = 150; imageQuality = 0.75; break;
-            }
-
-            const newPdfDoc = await PDFDocument.create();
-            const typedarray = new Uint8Array(pdfBytes);
-            const pdfjsDoc = await pdfjsLib.getDocument({ data: typedarray }).promise;
-            const numPages = pdfjsDoc.numPages;
-
-            for (let i = 1; i <= numPages; i++) {
-                progressCallback(`Processing page ${i} of ${numPages}...`);
-                const page = await pdfjsDoc.getPage(i);
-                const scale = renderDpi / 72;
-                const viewport = page.getViewport({ scale });
-
-                const canvas = document.createElement('canvas');
-                canvas.width = Math.floor(viewport.width);
-                canvas.height = Math.floor(viewport.height);
-                const context = canvas.getContext('2d');
-                await page.render({ canvasContext: context, viewport: viewport }).promise;
-
-                const jpgBytes = await new Promise((resolve, reject) => {
-                    canvas.toBlob(blob => {
-                        if (!blob) return reject(new Error('Canvas conversion failed'));
-                        const reader = new FileReader();
-                        reader.onloadend = () => resolve(new Uint8Array(reader.result));
-                        reader.onerror = reject;
-                        reader.readAsArrayBuffer(blob);
-                    }, 'image/jpeg', imageQuality);
-                });
-                
-                if (jpgBytes.byteLength === 0) continue;
-
-                const jpgImage = await newPdfDoc.embedJpg(jpgBytes);
-                const newPage = newPdfDoc.addPage([canvas.width, canvas.height]);
-                newPage.drawImage(jpgImage, { x: 0, y: 0, width: newPage.getWidth(), height: newPage.getHeight() });
-            }
-            
-            newPdfDoc.setProducer('SimpliConvert PDF Compressor');
-            newPdfDoc.setCreator(fileName);
-            return await newPdfDoc.save();
-        }
-        
-        const handleCompress = async () => {
-            if (!pdfFile) return;
-            const compressionLevel = document.querySelector('input[name="compression-level"]:checked').value;
-            
-            updateView('processing');
-            els.processMsg.textContent = 'Preparing for compression...';
-            els.errorMsg.textContent = '';
-
-            try {
-                const originalBytes = await pdfFile.arrayBuffer();
-                const compressedBytes = await compressPdf(originalBytes, compressionLevel, pdfFile.name, (msg) => {
-                    els.processMsg.textContent = msg;
-                });
-                
-                if (!compressedBytes || compressedBytes.byteLength === 0) throw new Error("Resulting PDF is empty.");
-                const blob = new Blob([compressedBytes], { type: 'application/pdf' });
-                showResults(blob, pdfFile.size);
-            } catch (e) {
-                console.error(e);
-                showError(`Failed to process PDF. It may be corrupt or encrypted. (${e.message})`);
-            }
-        };
-        
-        // Drag & Drop Listeners
-        els.dropzone.addEventListener('click', () => els.fileInput.click());
-        els.fileInput.addEventListener('change', () => { if(els.fileInput.files.length) handleFileSelected(els.fileInput.files[0]); });
-        
-        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eName => els.dropzone.addEventListener(eName, e => { e.preventDefault(); e.stopPropagation(); }));
-        ['dragenter', 'dragover'].forEach(eName => els.dropzone.addEventListener(eName, () => els.dropzone.classList.add('dropzone-active')));
-        ['dragleave', 'drop'].forEach(eName => els.dropzone.addEventListener(eName, () => els.dropzone.classList.remove('dropzone-active')));
-        
-        els.dropzone.addEventListener('drop', e => { if(e.dataTransfer.files.length) handleFileSelected(e.dataTransfer.files[0]); });
-        
-        // Buttons
-        els.btnCompress.addEventListener('click', handleCompress);
-        document.getElementById('reset-button-list').addEventListener('click', resetState);
-        document.getElementById('reset-button-result').addEventListener('click', resetState);
-
-        // Social Share functionality (from Patreon Calc)
-        window.shareSocial = function(p) {
-            const u = encodeURIComponent(window.location.href);
-            const t = encodeURIComponent("Shrink your large PDFs easily with this free Secure online PDF Compressor!");
-            const urls = {
-                facebook: `https://www.facebook.com/sharer/sharer.php?u=${u}`,
-                twitter: `https://twitter.com/intent/tweet?url=${u}&text=${t}`,
-                whatsapp: `https://api.whatsapp.com/send?text=${t}%20${u}`,
-                telegram: `https://t.me/share/url?url=${u}&text=${t}`
-            };
-            window.open(urls[p], '_blank');
-        };
-        
-        // Init
-        updateView('dropzone');
-    })();
-    </script>
+  /* ---------- events ---------- */
+  $('pc-file').addEventListener('change', function (e) { addFiles(e.target.files); e.target.value = ''; });
+  var box = $('pc');
+  ['dragenter', 'dragover'].forEach(function (n) { box.addEventListener(n, function (e) { e.preventDefault(); $('pc-drop').classList.add('over'); }); });
+  ['dragleave', 'drop'].forEach(function (n) { box.addEventListener(n, function () { $('pc-drop').classList.remove('over'); }); });
+  box.addEventListener('drop', function (e) { e.preventDefault(); if (!busy && e.dataTransfer) addFiles(e.dataTransfer.files); });
+  ['dragover', 'drop'].forEach(function (n) { window.addEventListener(n, function (e) { if (!box.contains(e.target)) e.preventDefault(); }); });
+  $('pc-go').addEventListener('click', go);
+  $('pc-cancel').addEventListener('click', function () { cancel = true; status('Cancelling...'); });
+  $('pc-clear').addEventListener('click', function () { if (busy) { cancel = true; } items.forEach(release); items = []; status(''); render(); ui(); });
+  $('pc-again').addEventListener('click', function () {
+    items.forEach(function (it) { if (it.st !== 'err') { release(it); it.st = 'wait'; it.note = ''; } });
+    render(); ui(); status('Pick a different level or option, then press Compress.');
+    document.querySelector('.pc-opts').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+  $('pc-zip').addEventListener('click', async function () {
+    var used = {}, files = [];
+    for (var i = 0; i < items.length; i++) {
+      if (items[i].st !== 'done') continue;
+      var nm = outName(items[i].file.name), base = nm, n = 1; while (used[nm]) nm = base.replace(/\.pdf$/, '-' + (++n) + '.pdf'); used[nm] = 1;
+      files.push({ name: nm, data: new Uint8Array(await items[i].blob.arrayBuffer()) });
+    }
+    var url = URL.createObjectURL(zipBlob(files)); save(url, 'compressed-pdfs.zip'); setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+  });
+  window.addEventListener('load', function () { (window.requestIdleCallback || function (f) { setTimeout(f, 1500); })(function () { needPL().catch(function () {}); }); });
+  ui();
+})();
+</script>
 
 
 <section class="bg-white py-12 sm:py-16">
